@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Merger</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+JP:wght@300;400;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --accent: #f0e040;
+    --accent2: #ff5533;
+    --text: #e8e8e8;
+    --muted: #666;
+    --card: #1a1a1a;
+  }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  .container { max-width: 680px; margin: 0 auto; }
+
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 40px; }
+
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -1px;
+  }
+  .logo span { color: var(--accent2); }
+
+  .tagline { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 4px;
+    padding: 48px 24px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--surface);
+    transition: border-color 0.15s;
+  }
+  .drop-zone.drag-over { border-color: var(--accent); border-style: solid; }
+
+  .drop-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+  .drop-text { font-size: 15px; color: var(--text); margin-bottom: 6px; }
+  .drop-sub { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .file-input { display: none; }
+
+  .file-list { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+
+  .file-list-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+
+  .file-count { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .clear-btn {
+    font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent2);
+    background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 2px;
+  }
+  .clear-btn:hover { background: rgba(255,85,51,0.1); }
+
+  .file-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 4px;
+    padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+    cursor: grab; user-select: none;
+    animation: slideIn 0.2s ease;
+  }
+  .file-item:active { cursor: grabbing; }
+  .file-item.dragging { opacity: 0.4; }
+  .file-item.drag-target { border-color: var(--accent); }
+
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .file-num { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--accent); min-width: 24px; font-weight: 700; }
+  .file-icon { font-size: 18px; }
+  .file-info { flex: 1; min-width: 0; }
+  .file-name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-size { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .file-remove {
+    background: none; border: none; cursor: pointer; color: var(--muted);
+    font-size: 16px; padding: 4px; border-radius: 2px; transition: color 0.1s; line-height: 1;
+  }
+  .file-remove:hover { color: var(--accent2); }
+
+  .drag-hint { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); text-align: center; margin-top: 8px; }
+
+  .actions { margin-top: 28px; display: flex; gap: 12px; align-items: center; }
+
+  .filename-input {
+    flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 12px 14px; font-family: 'Space Mono', monospace; font-size: 13px; color: var(--text);
+    outline: none; transition: border-color 0.1s;
+  }
+  .filename-input:focus { border-color: var(--accent); }
+  .filename-input::placeholder { color: var(--muted); }
+
+  .merge-btn {
+    background: var(--accent); color: #000; border: none; border-radius: 4px;
+    padding: 12px 24px; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 13px;
+    cursor: pointer; white-space: nowrap; transition: all 0.1s;
+  }
+  .merge-btn:hover { background: #fff; transform: translateY(-1px); }
+  .merge-btn:active { transform: translateY(0); }
+  .merge-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+  .status { margin-top: 16px; padding: 12px 14px; border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 12px; display: none; }
+  .status.success { display: block; background: rgba(240,224,64,0.08); border: 1px solid rgba(240,224,64,0.3); color: var(--accent); }
+  .status.error { display: block; background: rgba(255,85,51,0.08); border: 1px solid rgba(255,85,51,0.3); color: var(--accent2); }
+  .status.loading { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-hint { text-align: center; padding: 60px 0 20px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+  .empty-hint strong { display: block; font-family: 'Space Mono', monospace; color: var(--text); margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">PDF<span>+</span>MERGE</div>
+    <div class="tagline">// 複数PDFを結合するツール</div>
+  </header>
+
+  <div class="drop-zone" id="dropZone">
+    <span class="drop-icon">📄</span>
+    <div class="drop-text">PDFファイルをここにドロップ</div>
+    <div class="drop-sub">またはクリックして選択 · 複数選択OK</div>
+    <input type="file" id="fileInput" class="file-input" accept=".pdf" multiple>
+  </div>
+
+  <div id="mainArea">
+    <div class="empty-hint" id="emptyHint">
+      <strong>使い方</strong>
+      PDFを追加 → 順番をドラッグで並び替え → 結合！
+    </div>
+
+    <div class="file-list" id="fileList" style="display:none">
+      <div class="file-list-header">
+        <span class="file-count" id="fileCount">0 files</span>
+        <button class="clear-btn" id="clearBtn">すべて削除</button>
+      </div>
+      <div id="fileItems"></div>
+      <div class="drag-hint">↕ ドラッグで順番を変更</div>
+    </div>
+
+    <div class="actions" id="actionsArea" style="display:none">
+      <input type="text" class="filename-input" id="filenameInput" placeholder="結合後のファイル名（例: merged）" value="merged">
+      <button class="merge-btn" id="mergeBtn">結合する</button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileList = document.getElementById('fileList');
+const fileItems = document.getElementById('fileItems');
+const fileCount = document.getElementById('fileCount');
+const actionsArea = document.getElementById('actionsArea');
+const mergeBtn = document.getElementById('mergeBtn');
+const filenameInput = document.getElementById('filenameInput');
+const statusEl = document.getElementById('status');
+const emptyHint = document.getElementById('emptyHint');
+const clearBtn = document.getElementById('clearBtn');
+
+let files = [];
+let dragSrcIndex = null;
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+}
+
+function updateUI() {
+  if (files.length === 0) {
+    fileList.style.display = 'none';
+    actionsArea.style.display = 'none';
+    emptyHint.style.display = 'block';
+  } else {
+    fileList.style.display = 'flex';
+    actionsArea.style.display = 'flex';
+    emptyHint.style.display = 'none';
+    fileCount.textContent = `${files.length} file${files.length > 1 ? 's' : ''}`;
+    mergeBtn.disabled = files.length < 2;
+  }
+  renderItems();
+}
+
+function renderItems() {
+  fileItems.innerHTML = '';
+  files.forEach((f, i) => {
+    const item = document.createElement('div');
+    item.className = 'file-item';
+    item.draggable = true;
+    item.dataset.index = i;
+    item.innerHTML = `
+      <span class="file-num">${String(i + 1).padStart(2, '0')}</span>
+      <span class="file-icon">📄</span>
+      <div class="file-info">
+        <div class="file-name">${f.name}</div>
+        <div class="file-size">${formatBytes(f.size)}</div>
+      </div>
+      <button class="file-remove" data-index="${i}" title="削除">×</button>
+    `;
+    item.addEventListener('dragstart', function() {
+      dragSrcIndex = Number(this.dataset.index);
+      this.classList.add('dragging');
+    });
+    item.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      document.querySelectorAll('.file-item').forEach(el => el.classList.remove('drag-target'));
+      this.classList.add('drag-target');
+    });
+    item.addEventListener('drop', function(e) {
+      e.preventDefault();
+      const targetIndex = Number(this.dataset.index);
+      if (dragSrcIndex === null || dragSrcIndex === targetIndex) return;
+      const moved = files.splice(dragSrcIndex, 1)[0];
+      files.splice(targetIndex, 0, moved);
+      updateUI();
+    });
+    item.addEventListener('dragend', function() {
+      document.querySelectorAll('.file-item').forEach(el => el.classList.remove('dragging', 'drag-target'));
+      dragSrcIndex = null;
+    });
+    item.querySelector('.file-remove').addEventListener('click', function(e) {
+      e.stopPropagation();
+      files.splice(Number(this.dataset.index), 1);
+      updateUI();
+    });
+    fileItems.appendChild(item);
+  });
+}
+
+function addFiles(newFiles) {
+  const pdfs = Array.from(newFiles).filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+  if (pdfs.length < newFiles.length) showStatus('PDFファイル以外はスキップされました', 'error');
+  files = [...files, ...pdfs];
+  updateUI();
+  if (pdfs.length > 0) statusEl.style.display = 'none';
+}
+
+dropZone.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', e => { addFiles(e.target.files); fileInput.value = ''; });
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag-over'); addFiles(e.dataTransfer.files); });
+clearBtn.addEventListener('click', () => { files = []; statusEl.style.display = 'none'; updateUI(); });
+
+function showStatus(msg, type) {
+  statusEl.className = 'status ' + type;
+  if (type === 'loading') {
+    statusEl.innerHTML = `<div class="spinner"></div>${msg}`;
+  } else {
+    statusEl.textContent = msg;
+  }
+}
+
+mergeBtn.addEventListener('click', async () => {
+  if (files.length < 2) return;
+  mergeBtn.disabled = true;
+  showStatus('PDFを結合しています...', 'loading');
+
+  try {
+    const { PDFDocument } = PDFLib;
+    const merged = await PDFDocument.create();
+    let totalPages = 0;
+
+    for (let i = 0; i < files.length; i++) {
+      showStatus(`読み込み中... (${i + 1}/${files.length})`, 'loading');
+      const buf = await files[i].arrayBuffer();
+      const doc = await PDFDocument.load(buf);
+      const pages = await merged.copyPages(doc, doc.getPageIndices());
+      pages.forEach(p => merged.addPage(p));
+      totalPages += pages.length;
+    }
+
+    showStatus('書き出し中...', 'loading');
+    const bytes = await merged.save();
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const name = (filenameInput.value.trim() || 'merged').replace(/\.pdf$/i, '') + '.pdf';
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showStatus(`✓ 結合完了！${files.length}ファイル / ${totalPages}ページ → ${name}`, 'success');
+  } catch (err) {
+    showStatus('エラーが発生しました: ' + err.message, 'error');
+    console.error(err);
+  } finally {
+    mergeBtn.disabled = false;
+  }
+});
+
+updateUI();
+</script>
+</body>
+</html>
