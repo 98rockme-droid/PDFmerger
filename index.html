@@ -9,9 +9,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+JP:wght@300;400;700&display=swap');
-
+ 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+ 
   :root {
     --bg: #0d0d0d;
     --surface: #161616;
@@ -22,7 +22,7 @@
     --muted: #666;
     --card: #1a1a1a;
   }
-
+ 
   body {
     font-family: 'Noto Sans JP', sans-serif;
     background: var(--bg);
@@ -30,11 +30,11 @@
     min-height: 100vh;
     padding: 32px 24px;
   }
-
+ 
   .container { max-width: 680px; margin: 0 auto; }
-
+ 
   header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 32px; }
-
+ 
   .logo {
     font-family: 'Space Mono', monospace;
     font-size: 28px;
@@ -44,7 +44,7 @@
   }
   .logo span { color: var(--accent2); }
   .tagline { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; }
-
+ 
   /* Mode selector */
   .mode-tabs {
     display: flex;
@@ -70,7 +70,7 @@
   .mode-tab:last-child { border-right: none; }
   .mode-tab.active { background: var(--accent); color: #000; font-weight: 700; }
   .mode-tab:not(.active):hover { color: var(--text); background: #1f1f1f; }
-
+ 
   .drop-zone {
     border: 2px dashed var(--border);
     border-radius: 4px;
@@ -85,7 +85,7 @@
   .drop-text { font-size: 15px; color: var(--text); margin-bottom: 6px; }
   .drop-sub { font-size: 12px; color: var(--muted); font-family: 'Space Mono', monospace; }
   .file-input { display: none; }
-
+ 
   .file-list { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
   .file-list-header {
     display: flex; align-items: center; justify-content: space-between;
@@ -97,7 +97,7 @@
     background: none; border: none; cursor: pointer; padding: 4px 8px; border-radius: 2px;
   }
   .clear-btn:hover { background: rgba(255,85,51,0.1); }
-
+ 
   .file-item {
     background: var(--card); border: 1px solid var(--border); border-radius: 4px;
     padding: 12px 14px; display: flex; align-items: center; gap: 12px;
@@ -109,9 +109,9 @@
   .file-item.drag-target { border-color: var(--accent); }
   /* jpg mode: no drag */
   .file-item.no-drag { cursor: default; }
-
+ 
   @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-
+ 
   .file-num { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--accent); min-width: 24px; font-weight: 700; }
   .file-icon { font-size: 18px; }
   .file-info { flex: 1; min-width: 0; }
@@ -122,9 +122,9 @@
     font-size: 16px; padding: 4px; border-radius: 2px; line-height: 1;
   }
   .file-remove:hover { color: var(--accent2); }
-
+ 
   .drag-hint { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted); text-align: center; margin-top: 8px; }
-
+ 
   .actions { margin-top: 28px; display: flex; gap: 12px; align-items: center; }
   .filename-input {
     flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
@@ -133,7 +133,7 @@
   }
   .filename-input:focus { border-color: var(--accent); }
   .filename-input::placeholder { color: var(--muted); }
-
+ 
   .action-btn {
     background: var(--accent); color: #000; border: none; border-radius: 4px;
     padding: 12px 24px; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 13px;
@@ -142,7 +142,7 @@
   .action-btn:hover { background: #fff; transform: translateY(-1px); }
   .action-btn:active { transform: translateY(0); }
   .action-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
-
+ 
   /* JPG quality slider */
   .quality-row {
     margin-top: 16px;
@@ -153,15 +153,15 @@
     flex: 1; accent-color: var(--accent);
   }
   .quality-val { color: var(--accent); min-width: 36px; text-align: right; }
-
+ 
   .status { margin-top: 16px; padding: 12px 14px; border-radius: 4px; font-family: 'Space Mono', monospace; font-size: 12px; display: none; }
   .status.success { display: block; background: rgba(240,224,64,0.08); border: 1px solid rgba(240,224,64,0.3); color: var(--accent); }
   .status.error { display: block; background: rgba(255,85,51,0.08); border: 1px solid rgba(255,85,51,0.3); color: var(--accent2); }
   .status.loading { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
-
+ 
   .spinner { width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; flex-shrink: 0; }
   @keyframes spin { to { transform: rotate(360deg); } }
-
+ 
   .empty-hint { text-align: center; padding: 60px 0 20px; color: var(--muted); font-size: 13px; line-height: 1.8; }
   .empty-hint strong { display: block; font-family: 'Space Mono', monospace; color: var(--text); margin-bottom: 6px; }
 </style>
@@ -172,25 +172,25 @@
     <div class="logo">PDF<span>+</span>TOOLS</div>
     <div class="tagline">// PDF結合 & JPG変換</div>
   </header>
-
+ 
   <div class="mode-tabs">
     <button class="mode-tab active" id="tabMerge">📄 PDF結合</button>
     <button class="mode-tab" id="tabJpg">🖼 JPG変換</button>
   </div>
-
+ 
   <div class="drop-zone" id="dropZone">
     <span class="drop-icon">📄</span>
     <div class="drop-text">PDFファイルをここにドロップ</div>
     <div class="drop-sub" id="dropSub">またはクリックして選択 · 複数選択OK</div>
     <input type="file" id="fileInput" class="file-input" accept=".pdf" multiple>
   </div>
-
+ 
   <div id="mainArea">
     <div class="empty-hint" id="emptyHint">
       <strong id="hintTitle">使い方</strong>
       <span id="hintBody">PDFを追加 → 順番をドラッグで並び替え → 結合！</span>
     </div>
-
+ 
     <div class="file-list" id="fileList" style="display:none">
       <div class="file-list-header">
         <span class="file-count" id="fileCount">0 files</span>
@@ -199,13 +199,13 @@
       <div id="fileItems"></div>
       <div class="drag-hint" id="dragHint">↕ ドラッグで順番を変更</div>
     </div>
-
+ 
     <!-- Merge actions -->
     <div class="actions" id="mergeActions" style="display:none">
       <input type="text" class="filename-input" id="filenameInput" placeholder="結合後のファイル名（例: merged）" value="merged">
       <button class="action-btn" id="mergeBtn">結合する</button>
     </div>
-
+ 
     <!-- JPG actions -->
     <div id="jpgActions" style="display:none">
       <div class="quality-row">
@@ -217,14 +217,14 @@
         <button class="action-btn" id="jpgBtn" style="width:100%">JPGに変換してZIPダウンロード</button>
       </div>
     </div>
-
+ 
     <div class="status" id="status"></div>
   </div>
 </div>
-
+ 
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
+ 
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('fileInput');
 const fileList = document.getElementById('fileList');
@@ -243,18 +243,18 @@ const tabMerge = document.getElementById('tabMerge');
 const tabJpg = document.getElementById('tabJpg');
 const qualitySlider = document.getElementById('qualitySlider');
 const qualityVal = document.getElementById('qualityVal');
-
+ 
 let files = [];
 let mode = 'merge'; // 'merge' | 'jpg'
 let dragSrcIndex = null;
-
+ 
 qualitySlider.addEventListener('input', () => {
   qualityVal.textContent = Math.round(qualitySlider.value * 100) + '%';
 });
-
+ 
 tabMerge.addEventListener('click', () => setMode('merge'));
 tabJpg.addEventListener('click', () => setMode('jpg'));
-
+ 
 function setMode(m) {
   mode = m;
   tabMerge.classList.toggle('active', m === 'merge');
@@ -270,13 +270,13 @@ function setMode(m) {
   statusEl.style.display = 'none';
   updateUI();
 }
-
+ 
 function formatBytes(bytes) {
   if (bytes < 1024) return bytes + ' B';
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
   return (bytes / 1024 / 1024).toFixed(1) + ' MB';
 }
-
+ 
 function updateUI() {
   if (files.length === 0) {
     fileList.style.display = 'none';
@@ -287,7 +287,7 @@ function updateUI() {
     fileList.style.display = 'flex';
     emptyHint.style.display = 'none';
     fileCount.textContent = `${files.length} file${files.length > 1 ? 's' : ''}`;
-
+ 
     if (mode === 'merge') {
       mergeActions.style.display = 'flex';
       jpgActions.style.display = 'none';
@@ -301,7 +301,7 @@ function updateUI() {
   }
   renderItems();
 }
-
+ 
 function renderItems() {
   fileItems.innerHTML = '';
   files.forEach((f, i) => {
@@ -328,7 +328,7 @@ function renderItems() {
     fileItems.appendChild(item);
   });
 }
-
+ 
 function addFiles(newFiles) {
   const pdfs = Array.from(newFiles).filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
   if (pdfs.length < newFiles.length) showStatus('PDFファイル以外はスキップされました', 'error');
@@ -336,20 +336,20 @@ function addFiles(newFiles) {
   updateUI();
   if (pdfs.length > 0) statusEl.style.display = 'none';
 }
-
+ 
 dropZone.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', e => { addFiles(e.target.files); fileInput.value = ''; });
 dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
 dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag-over'); addFiles(e.dataTransfer.files); });
 clearBtn.addEventListener('click', () => { files = []; statusEl.style.display = 'none'; updateUI(); });
-
+ 
 function showStatus(msg, type) {
   statusEl.className = 'status ' + type;
   if (type === 'loading') { statusEl.innerHTML = `<div class="spinner"></div>${msg}`; }
   else { statusEl.textContent = msg; }
 }
-
+ 
 // ---- MERGE ----
 mergeBtn.addEventListener('click', async () => {
   if (files.length < 2) return;
@@ -384,29 +384,29 @@ mergeBtn.addEventListener('click', async () => {
     mergeBtn.disabled = false;
   }
 });
-
+ 
 // ---- JPG CONVERT ----
 jpgBtn.addEventListener('click', async () => {
   if (files.length === 0) return;
   jpgBtn.disabled = true;
   const quality = parseFloat(qualitySlider.value);
   showStatus('変換を開始しています...', 'loading');
-
+ 
   try {
     const zip = new JSZip();
     let totalImages = 0;
-
+ 
     for (let fi = 0; fi < files.length; fi++) {
       const file = files[fi];
       const folderName = file.name.replace(/\.pdf$/i, '');
       const folder = files.length > 1 ? zip.folder(folderName) : zip;
-
+ 
       showStatus(`変換中... ${file.name} (${fi + 1}/${files.length})`, 'loading');
-
+ 
       const buf = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
       const numPages = pdf.numPages;
-
+ 
       for (let pi = 1; pi <= numPages; pi++) {
         showStatus(`変換中... ${file.name} — ${pi}/${numPages}ページ`, 'loading');
         const page = await pdf.getPage(pi);
@@ -424,7 +424,7 @@ jpgBtn.addEventListener('click', async () => {
         totalImages++;
       }
     }
-
+ 
     showStatus('ZIPを生成中...', 'loading');
     const zipBlob = await zip.generateAsync({ type: 'blob' });
     const url = URL.createObjectURL(zipBlob);
@@ -433,7 +433,7 @@ jpgBtn.addEventListener('click', async () => {
     a.download = (files.length === 1 ? files[0].name.replace(/\.pdf$/i, '') : 'pdf_images') + '.zip';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
-
+ 
     showStatus(`✓ 変換完了！${files.length}ファイル / ${totalImages}枚のJPG → ZIP`, 'success');
   } catch (err) {
     showStatus('エラー: ' + err.message, 'error');
@@ -442,7 +442,7 @@ jpgBtn.addEventListener('click', async () => {
     jpgBtn.disabled = false;
   }
 });
-
+ 
 updateUI();
 </script>
 </body>
